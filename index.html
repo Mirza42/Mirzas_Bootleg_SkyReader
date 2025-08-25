@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mirza's Bootleg SkyReader</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="title">
+                <i class="fas fa-cloud-sun"></i>
+                Mirza's Bootleg SkyReader
+            </h1>
+            <div class="city-selector">
+                <button class="city-btn active" data-city="kansas-city" data-lat="39.0997" data-lon="-94.5786" data-country="US">
+                    <i class="fas fa-map-marker-alt"></i> Kansas City
+                </button>
+                <button class="city-btn" data-city="dhaka" data-lat="23.8103" data-lon="90.4125" data-country="BD">
+                    <i class="fas fa-map-marker-alt"></i> Dhaka
+                </button>
+                <button class="city-btn" data-city="new-york" data-lat="40.7128" data-lon="-74.0060" data-country="US">
+                    <i class="fas fa-map-marker-alt"></i> New York
+                </button>
+                <button class="city-btn" data-city="caracas" data-lat="10.4806" data-lon="-66.9036" data-country="VE">
+                    <i class="fas fa-map-marker-alt"></i> Caracas
+                </button>
+                <button class="city-btn" data-city="bali" data-lat="-8.3405" data-lon="115.0920" data-country="ID">
+                    <i class="fas fa-map-marker-alt"></i> Bali
+                </button>
+            </div>
+            <!-- End Overview Tab -->
+
+            <!-- Forecast Tab -->
+            <div class="tab-content" id="forecast-tab">
+                <div class="forecast-section">
+                    <h3><i class="fas fa-calendar-week"></i> Extended 5-Day Forecast</h3>
+                    <div class="extended-forecast" id="extendedForecast">
+                        <!-- Extended forecast items will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="hourly-forecast">
+                    <h3><i class="fas fa-clock"></i> 24-Hour Forecast</h3>
+                    <div class="hourly-container" id="hourlyContainer">
+                        <!-- Hourly forecast items will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+            <!-- End Forecast Tab -->
+
+            <!-- Details Tab -->
+            <div class="tab-content" id="details-tab">
+                <div class="detail-cards">
+                    <div class="detail-card">
+                        <h4><i class="fas fa-thermometer-three-quarters"></i> Temperature Analysis</h4>
+                        <div class="temp-analysis">
+                            <div class="temp-range">
+                                <span class="label">Today's Range:</span>
+                                <span id="tempRange">--° to --°</span>
+                            </div>
+                            <div class="temp-average">
+                                <span class="label">Average:</span>
+                                <span id="tempAverage">--°</span>
+                            </div>
+                            <div class="heat-index">
+                                <span class="label">Heat Index:</span>
+                                <span id="heatIndex">--°</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-card">
+                        <h4><i class="fas fa-wind"></i> Wind Analysis</h4>
+                        <div class="wind-analysis">
+                            <div class="wind-speed-detail">
+                                <span class="label">Current Speed:</span>
+                                <span id="windSpeedDetail">-- km/h</span>
+                            </div>
+                            <div class="wind-gust-detail">
+                                <span class="label">Gusts:</span>
+                                <span id="windGustDetail">-- km/h</span>
+                            </div>
+                            <div class="wind-direction-detail">
+                                <span class="label">Direction:</span>
+                                <span id="windDirectionDetail">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-card">
+                        <h4><i class="fas fa-eye"></i> Visibility & Conditions</h4>
+                        <div class="visibility-analysis">
+                            <div class="visibility-range">
+                                <span class="label">Visibility:</span>
+                                <span id="visibilityRange">-- km</span>
+                            </div>
+                            <div class="cloud-cover">
+                                <span class="label">Cloud Cover:</span>
+                                <span id="cloudCover">--%</span>
+                            </div>
+                            <div class="weather-condition">
+                                <span class="label">Conditions:</span>
+                                <span id="weatherCondition">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End Details Tab -->
+
+            <!-- Air Quality Tab -->
+            <div class="tab-content" id="air-quality-tab">
+                <div class="air-quality-main">
+                    <div class="aqi-display">
+                        <h3><i class="fas fa-lungs"></i> Air Quality Index</h3>
+                        <div class="aqi-circle">
+                            <div class="aqi-value" id="aqiValue">--</div>
+                            <div class="aqi-label" id="aqiLabel">Loading...</div>
+                        </div>
+                        <div class="aqi-description" id="aqiDescription">
+                            Air quality information loading...
+                        </div>
+                    </div>
+                    
+                    <div class="pollutant-breakdown">
+                        <h4><i class="fas fa-chart-bar"></i> Pollutant Levels</h4>
+                        <div class="pollutant-item">
+                            <span class="pollutant-name">PM2.5</span>
+                            <div class="pollutant-bar">
+                                <div class="pollutant-fill" id="pm25Fill"></div>
+                            </div>
+                            <span class="pollutant-value" id="pm25Value">-- μg/m³</span>
+                        </div>
+                        <div class="pollutant-item">
+                            <span class="pollutant-name">PM10</span>
+                            <div class="pollutant-bar">
+                                <div class="pollutant-fill" id="pm10Fill"></div>
+                            </div>
+                            <span class="pollutant-value" id="pm10Value">-- μg/m³</span>
+                        </div>
+                        <div class="pollutant-item">
+                            <span class="pollutant-name">O₃</span>
+                            <div class="pollutant-bar">
+                                <div class="pollutant-fill" id="o3Fill"></div>
+                            </div>
+                            <span class="pollutant-value" id="o3Value">-- μg/m³</span>
+                        </div>
+                        <div class="pollutant-item">
+                            <span class="pollutant-name">NO₂</span>
+                            <div class="pollutant-bar">
+                                <div class="pollutant-fill" id="no2Fill"></div>
+                            </div>
+                            <span class="pollutant-value" id="no2Value">-- μg/m³</span>
+                        </div>
+                        <div class="pollutant-item">
+                            <span class="pollutant-name">CO</span>
+                            <div class="pollutant-bar">
+                                <div class="pollutant-fill" id="coFill"></div>
+                            </div>
+                            <span class="pollutant-value" id="coValue">-- μg/m³</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="air-quality-info">
+                    <div class="aqi-scale">
+                        <h4>AQI Scale</h4>
+                        <div class="scale-item good">
+                            <span class="scale-range">0-50</span>
+                            <span class="scale-label">Good</span>
+                        </div>
+                        <div class="scale-item moderate">
+                            <span class="scale-range">51-100</span>
+                            <span class="scale-label">Moderate</span>
+                        </div>
+                        <div class="scale-item unhealthy-sensitive">
+                            <span class="scale-range">101-150</span>
+                            <span class="scale-label">Unhealthy for Sensitive</span>
+                        </div>
+                        <div class="scale-item unhealthy">
+                            <span class="scale-range">151-200</span>
+                            <span class="scale-label">Unhealthy</span>
+                        </div>
+                        <div class="scale-item very-unhealthy">
+                            <span class="scale-range">201-300</span>
+                            <span class="scale-label">Very Unhealthy</span>
+                        </div>
+                        <div class="scale-item hazardous">
+                            <span class="scale-range">301+</span>
+                            <span class="scale-label">Hazardous</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End Air Quality Tab -->
+
+            <!-- Dew Point Tab -->
+            <div class="tab-content" id="dew-point-tab">
+                <div class="dew-point-main">
+                    <div class="dew-point-display">
+                        <h3><i class="fas fa-tint"></i> Dew Point Analysis</h3>
+                        <div class="dew-point-value">
+                            <span id="dewPointValue">--°</span>
+                            <div class="dew-point-unit">
+                                <button id="dewCelsiusBtn" class="active">°C</button>
+                                <button id="dewFahrenheitBtn">°F</button>
+                            </div>
+                        </div>
+                        <div class="dew-point-comfort" id="dewPointComfort">
+                            Loading comfort level...
+                        </div>
+                    </div>
+                    
+                    <div class="humidity-details">
+                        <h4><i class="fas fa-percentage"></i> Humidity Breakdown</h4>
+                        <div class="humidity-item">
+                            <span class="humidity-label">Relative Humidity:</span>
+                            <span id="relativeHumidity">--%</span>
+                        </div>
+                        <div class="humidity-item">
+                            <span class="humidity-label">Absolute Humidity:</span>
+                            <span id="absoluteHumidity">-- g/m³</span>
+                        </div>
+                        <div class="humidity-item">
+                            <span class="humidity-label">Vapor Pressure:</span>
+                            <span id="vaporPressure">-- hPa</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dew-point-chart">
+                    <h4><i class="fas fa-chart-area"></i> 24-Hour Dew Point Trend</h4>
+                    <canvas id="dewPointChart"></canvas>
+                </div>
+                
+                <div class="dew-point-info">
+                    <div class="comfort-scale">
+                        <h4>Dew Point Comfort Scale</h4>
+                        <div class="comfort-item very-comfortable">
+                            <span class="comfort-range">&lt; 10°C (50°F)</span>
+                            <span class="comfort-label">Very Comfortable</span>
+                        </div>
+                        <div class="comfort-item comfortable">
+                            <span class="comfort-range">10-15°C (50-60°F)</span>
+                            <span class="comfort-label">Comfortable</span>
+                        </div>
+                        <div class="comfort-item slightly-humid">
+                            <span class="comfort-range">16-18°C (60-65°F)</span>
+                            <span class="comfort-label">Slightly Humid</span>
+                        </div>
+                        <div class="comfort-item humid">
+                            <span class="comfort-range">19-21°C (65-70°F)</span>
+                            <span class="comfort-label">Humid</span>
+                        </div>
+                        <div class="comfort-item very-humid">
+                            <span class="comfort-range">22-24°C (70-75°F)</span>
+                            <span class="comfort-label">Very Humid</span>
+                        </div>
+                        <div class="comfort-item oppressive">
+                            <span class="comfort-range">&gt; 24°C (75°F)</span>
+                            <span class="comfort-label">Oppressive</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End Dew Point Tab -->
+        </header>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Reading the skies...</p>
+        </div>
+
+        <div class="error" id="error" style="display: none;">
+            <i class="fas fa-exclamation-triangle"></i>
+            <p id="errorMessage"></p>
+        </div>
+
+        <main class="dashboard" id="dashboard" style="display: none;">
+            <!-- Navigation Tabs -->
+            <div class="weather-tabs">
+                <button class="tab-btn active" data-tab="overview">
+                    <i class="fas fa-home"></i> Overview
+                </button>
+                <button class="tab-btn" data-tab="forecast">
+                    <i class="fas fa-calendar-week"></i> Forecast
+                </button>
+                <button class="tab-btn" data-tab="details">
+                    <i class="fas fa-info-circle"></i> Details
+                </button>
+                <button class="tab-btn" data-tab="air-quality">
+                    <i class="fas fa-lungs"></i> Air Quality
+                </button>
+                <button class="tab-btn" data-tab="dew-point">
+                    <i class="fas fa-tint"></i> Dew Point
+                </button>
+            </div>
+
+            <!-- Overview Tab -->
+            <div class="tab-content active" id="overview-tab">
+            <!-- Current Weather Card -->
+            <div class="weather-card current-weather">
+                <div class="current-info">
+                    <div class="location-info">
+                        <h2 id="currentLocation">Loading...</h2>
+                        <p id="currentTime"></p>
+                    </div>
+                    <div class="weather-icon">
+                        <img id="weatherIcon" src="" alt="Weather icon">
+                        <p id="weatherDescription">Loading...</p>
+                    </div>
+                </div>
+                <div class="temperature">
+                    <span id="currentTemp">--°</span>
+                    <div class="temp-unit">
+                        <button id="celsiusBtn" class="active">°C</button>
+                        <button id="fahrenheitBtn">°F</button>
+                    </div>
+                </div>
+                <div class="weather-details">
+                    <div class="detail-item">
+                        <i class="fas fa-eye"></i>
+                        <span>Feels like</span>
+                        <span id="feelsLike">--°</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-tint"></i>
+                        <span>Humidity</span>
+                        <span id="humidity">--%</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-wind"></i>
+                        <span>Wind</span>
+                        <span id="windSpeed">-- km/h</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-thermometer-half"></i>
+                        <span>Pressure</span>
+                        <span id="pressure">-- hPa</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Forecast Cards -->
+            <div class="forecast-section">
+                <h3><i class="fas fa-calendar-week"></i> 5-Day Forecast</h3>
+                <div class="forecast-container" id="forecastContainer">
+                    <!-- Forecast items will be populated by JavaScript -->
+                    <div class="forecast-item">
+                        <h4>Loading...</h4>
+                        <div class="forecast-icon">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </div>
+                        <p class="forecast-temp">
+                            <span class="high">--°</span>
+                            <span class="low">--°</span>
+                        </p>
+                        <p class="forecast-condition">...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <div class="chart-container">
+                    <h3><i class="fas fa-chart-line"></i> 24-Hour Temperature Trend</h3>
+                    <canvas id="temperatureChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3><i class="fas fa-chart-pie"></i> Weather Statistics</h3>
+                    <canvas id="statsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Additional Info Cards -->
+            <div class="info-cards">
+                <div class="info-card">
+                    <h4><i class="fas fa-sun"></i> UV Index</h4>
+                    <div class="uv-info">
+                        <span id="uvIndex" class="uv-value">--</span>
+                        <div class="uv-bar">
+                            <div id="uvBar" class="uv-progress"></div>
+                        </div>
+                        <span id="uvDescription" class="uv-desc">Loading...</span>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <h4><i class="fas fa-clock"></i> Sun Times</h4>
+                    <div class="sun-times">
+                        <div class="sun-time-item">
+                            <i class="fas fa-sun"></i>
+                            <span>Sunrise: </span>
+                            <span id="sunrise">--:--</span>
+                        </div>
+                        <div class="sun-time-item">
+                            <i class="fas fa-moon"></i>
+                            <span>Sunset: </span>
+                            <span id="sunset">--:--</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <h4><i class="fas fa-eye"></i> Visibility</h4>
+                    <div class="visibility-info">
+                        <span id="visibility" class="visibility-value">-- km</span>
+                        <p class="visibility-desc">Clear view distance</p>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <h4><i class="fas fa-cloud-rain"></i> Precipitation</h4>
+                    <div class="precipitation-info">
+                        <span id="precipitation" class="precip-value">-- mm</span>
+                        <p class="precip-desc">Last hour</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Weather Details -->
+            <div class="weather-extra">
+                <div class="extra-card">
+                    <h4><i class="fas fa-thermometer-three-quarters"></i> Temperature Details</h4>
+                    <div class="temp-details">
+                        <div class="temp-detail-item">
+                            <span>Morning:</span>
+                            <span id="tempMorning">--°</span>
+                        </div>
+                        <div class="temp-detail-item">
+                            <span>Day:</span>
+                            <span id="tempDay">--°</span>
+                        </div>
+                        <div class="temp-detail-item">
+                            <span>Evening:</span>
+                            <span id="tempEvening">--°</span>
+                        </div>
+                        <div class="temp-detail-item">
+                            <span>Night:</span>
+                            <span id="tempNight">--°</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="extra-card">
+                    <h4><i class="fas fa-compass"></i> Wind Details</h4>
+                    <div class="wind-details">
+                        <div class="wind-compass">
+                            <div id="windDirection" class="wind-arrow">
+                                <i class="fas fa-location-arrow"></i>
+                            </div>
+                        </div>
+                        <div class="wind-info">
+                            <p>Direction: <span id="windDeg">-- °</span></p>
+                            <p>Gusts: <span id="windGust">-- km/h</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <div class="footer-content">
+                <p>Made with ❤️ by Mirza | Weather data powered by OpenWeatherMap</p>
+                <div class="footer-info">
+                    <span class="last-updated">
+                        Last updated: <span id="lastUpdated">Never</span>
+                    </span>
+                    <span class="app-version">v1.0.0</span>
+                </div>
+            </div>
+            <div class="footer-links">
+                <button id="installBtn" class="install-btn" style="display: none;">
+                    <i class="fas fa-download"></i> Install App
+                </button>
+                <button id="refreshBtn" class="refresh-btn">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Loading Scripts -->
+    <script src="config.js"></script>
+    <script src="weather-api.js"></script>
+    <script src="location.js"></script>
+    <script src="main.js"></script>
+    
+    <!-- PWA Installation Script -->
+    <script>
+        // PWA Installation
+        let deferredPrompt;
+        const installBtn = document.getElementById('installBtn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.style.display = 'block';
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`User response to the install prompt: ${outcome}`);
+                deferredPrompt = null;
+                installBtn.style.display = 'none';
+            }
+        });
+
+        // Register service worker for PWA functionality
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then((registration) => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch((registrationError) => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+
+        // Manual refresh button
+        document.getElementById('refreshBtn').addEventListener('click', () => {
+            location.reload();
+        });
+    </script>
+</body>
+</html>
